@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Skull King v5.0</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-color: #ffffff;
+            --accent: #ffd700; /* Dorado */
+            --accent-dark: #b8860b;
+            --danger: #ff4444;
+            --success: #00C851;
+            --info: #33b5e5;
+            --warning: #ffbb33;
+            --btn-text: #000000;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            padding: 20px;
+            padding-bottom: 80px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1, h2, h3 { text-align: center; margin: 10px 0; color: var(--accent); }
+        h1 { font-size: 1.8rem; text-transform: uppercase; letter-spacing: 2px; }
+        
+        button {
+            background-color: var(--accent);
+            color: var(--btn-text);
+            border: none;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+        }
+        button:active { transform: scale(0.96); background-color: var(--accent-dark); }
+        button.secondary { background-color: #4a4a4a; color: white; }
+        button.danger { background-color: var(--danger); color: white; }
+        button.info { background-color: var(--info); color: white; }
+        button.warning { background-color: var(--warning); color: black; }
+        
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            border: 2px solid var(--accent);
+            background: #333;
+            color: white;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23ffd700%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right .7em top 50%;
+            background-size: .65em auto;
+        }
+
+        .player-card {
+            background: var(--card-bg);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .bid-control {
+            display: flex;
+            align-items: center;
+            background: #444;
+            border-radius: 25px;
+            padding: 5px;
+        }
+        .bid-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            padding: 0;
+            margin: 0;
+            font-size: 1.5rem;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .bid-value {
+            width: 40px;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        .info-box {
+            background: #333;
+            border: 1px solid var(--accent);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+        }
+        .info-label { color: #aaa; font-size: 0.9rem; text-transform: uppercase; }
+        .info-value { font-size: 1.3rem; font-weight: bold; color: white; margin-bottom: 5px; }
+        .highlight { color: var(--success); font-size: 1.5rem; }
+
+        .winner-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .winner-btn {
+            height: 80px;
+            font-size: 1.2rem;
+            margin: 0;
+            background-color: #444;
+            color: white;
+            border: 2px solid #555;
+        }
+        .winner-btn:active {
+            background-color: var(--accent);
+            color: black;
+            border-color: var(--accent);
+        }
+
+        /* TABLAS Y SHEET */
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th { background: var(--accent); color: black; padding: 10px 5px; text-align: center; }
+        td { border-bottom: 1px solid #444; padding: 10px 5px; text-align: center; }
+        tr:last-child td { border-bottom: none; }
+        
+        .score-sheet-container {
+            overflow-x: auto;
+            margin-top: 10px;
+            border: 1px solid #555;
+            border-radius: 5px;
+        }
+        .score-sheet-table { min-width: 600px; }
+        .score-sheet-table th, .score-sheet-table td {
+            border: 1px solid #444; padding: 8px; font-size: 0.85rem;
+        }
+        .score-sheet-table td.clickable {
+            cursor: pointer; text-decoration: underline; text-decoration-style: dotted; color: var(--accent);
+        }
+
+        /* MODALES */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-content {
+            background: #222;
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--accent);
+            text-align: center;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .check-item {
+            background: #333; padding: 15px; margin: 10px 0;
+            border-radius: 10px; display: flex; align-items: center; text-align: left;
+        }
+        .check-item input { transform: scale(1.5); margin-right: 15px; }
+
+        /* Botones Flotantes */
+        .fab {
+            position: fixed;
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            z-index: 500;
+            font-size: 1.5rem;
+            display: flex; align-items: center; justify-content: center;
+            padding: 0; margin: 0;
+            border: 2px solid #fff;
+        }
+        #btnScoreSheet { top: 15px; right: 15px; background: var(--accent); display: none; }
+        #btnLeaderboard { top: 15px; right: 75px; background: #33b5e5; display: none; }
+        #btnOptions { top: 15px; left: 15px; background: #444; color: white; display: none; font-size: 1.2rem; }
+
+        .screen { display: none; animation: fadeIn 0.3s; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Secret Bidding Grid */
+        .secret-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;
+        }
+        .player-select-btn {
+            background: #444; color: #fff; padding: 20px; border-radius: 10px; border: 2px solid #666;
+        }
+        .player-select-btn.done {
+            background: #222; color: #666; border-color: #333; opacity: 0.5; pointer-events: none;
+        }
+
+        .round-menu-btn {
+            position: absolute; top: 10px; right: 10px;
+            background: transparent; border: 1px solid #666; color: #aaa;
+            font-size: 0.8rem; padding: 5px 10px; width: auto; margin: 0; box-shadow: none;
+        }
+
+        .edit-trick-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #333; padding: 10px; margin-bottom: 5px; border-radius: 5px;
+        }
+
+    </style>
+</head>
+<body>
+
+<!-- BOTONES FLOTANTES -->
+<button id="btnLeaderboard" class="fab" onclick="openGlobalScoreboard()">🏆</button>
+<button id="btnScoreSheet" class="fab" onclick="openScoreSheet()">📋</button>
+<button id="btnOptions" class="fab" onclick="openPlayerManager()">⚙️</button>
+
+<div class="container">
+
+    <!-- PANTALLA 1: SETUP -->
+    <div id="screen-setup" class="screen active">
+        <h1>☠️ Skull King ☠️</h1>
+        <p style="text-align:center; color:#aaa;">Versión 5.0</p>
+        
+        <div class="info-box">
+            <p>Añade jugadores:</p>
+            <input type="text" id="newPlayerName" placeholder="Nombre..." onkeypress="handleEnter(event)">
+            <button onclick="addPlayerSetup()">Añadir Jugador</button>
+        </div>
+
+        <div id="setupList"></div>
+        
+        <div style="margin-top:20px; text-align:left; background:#333; padding:15px; border-radius:10px;">
+            <label style="color:var(--accent); font-weight:bold; font-size:0.9rem;">REGLA DE REPARTO:</label>
+            <select id="dealerModeSelect" style="margin-top:10px;">
+                <option value="lastLeader" selected>Quien salió en última baza (Predefinido)</option>
+                <option value="rotate">Rotatorio (Sentido Horario)</option>
+            </select>
+        </div>
+
+        <div style="margin-top: 30px;">
+            <button onclick="newGame()" id="btnStart" class="secondary" style="display:none; background: var(--success);">¡EMPEZAR PARTIDA!</button>
+        </div>
+        
+        <div id="resumeArea" style="margin-top:20px; display:none;">
+            <p style="text-align:center; color:#aaa;">Se detectó una partida anterior</p>
+            <button class="info" onclick="restoreGame()">CONTINUAR PARTIDA</button>
+            <button class="danger secondary" onclick="clearStorage()">BORRAR DATOS</button>
+        </div>
+    </div>
+
+    <!-- PANTALLA 2: APUESTA INDIVIDUAL (SECRET) -->
+    <div id="screen-secret-bidding" class="screen">
+        <h2>Apuestas Secretas</h2>
+        <p style="text-align:center; color:#aaa;">Pasad el móvil. Pulsa tu nombre.</p>
+        
+        <div class="info-box" style="padding:15px;">
+             <div style="margin-bottom:10px;">Ronda <span id="secretRoundNum"></span> - <span id="secretCardsNum"></span> Cartas</div>
+             
+             <!-- SELECTOR DE DEALER -->
+             <label style="font-size:0.8rem; color:#aaa; display:block; margin-bottom:5px;">REPARTE:</label>
+             <select id="secretDealerSelect" onchange="manualChangeDealer(this.value)" style="color:var(--accent); font-weight:bold; padding:10px;">
+                 <!-- Options generados por JS -->
+             </select>
+        </div>
+
+        <div id="secretGrid" class="secret-grid"></div>
+
+        <button class="secondary" onclick="skipToSummary()">Saltar (Ver todas)</button>
+    </div>
+
+    <!-- PANTALLA 3: APUESTAS RESUMEN -->
+    <div id="screen-bidding" class="screen">
+        <h2>Resumen Apuestas</h2>
+        <div class="info-box">
+            <button class="round-menu-btn" onclick="confirmRestartRound()">↻ Repetir Ronda</button>
+            <div class="info-label">Reparte</div>
+            <div class="info-value" id="bidDealerName"></div>
+        </div>
+
+        <p style="text-align:center; margin-bottom: 20px; font-size:0.9rem;">Verificad que todo está correcto:</p>
+        
+        <div id="biddingList"></div>
+        
+        <button onclick="submitBids()" style="margin-top: 20px;">CONFIRMAR Y JUGAR</button>
+    </div>
+
+    <!-- PANTALLA 4: JUEGO -->
+    <div id="screen-play" class="screen">
+        <div class="info-box">
+             <button class="round-menu-btn" onclick="confirmRestartRound()">↻ Repetir Ronda</button>
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                <span>Ronda <b id="playRoundNum"></b></span>
+                <span>Baza <b id="playTrickNum"></b>/<span id="playTotalTricks"></span></span>
+            </div>
+            <hr style="border-color:#444; opacity:0.3;">
+            <div class="info-label" style="margin-top:10px;">LE TOCA SALIR A:</div>
+            <div class="info-value highlight" id="playLeader"></div>
+        </div>
+
+        <h3 style="color:#fff; font-weight:normal;">¿Quién ganó la baza?</h3>
+        <div id="trickButtons" class="winner-grid"></div>
+
+        <div style="margin-top: 20px;">
+             <button class="secondary" onclick="openEditTricksModal()">✏️ Editar/Finalizar Bazas</button>
+        </div>
+
+        <div style="margin-top: 30px; background:#222; padding:10px; border-radius:10px;">
+            <h4 style="margin:0 0 10px 0; color:#aaa; font-size:0.9rem;">RESUMEN RONDA:</h4>
+            <div id="miniScoreboard" style="font-size:0.85rem; display: grid; grid-template-columns: 1fr 1fr; gap:5px;"></div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 5: RESULTADOS RONDA -->
+    <div id="screen-round-result" class="screen">
+        <h2>Fin Ronda <span id="resultRoundNum"></span></h2>
+        
+        <div style="overflow-x: auto;">
+            <table id="roundResultTable">
+                <thead>
+                    <tr>
+                        <th>Jug.</th>
+                        <th>Apuesta</th>
+                        <th>Hechas</th>
+                        <th>Pts</th>
+                    </tr>
+                </thead>
+                <tbody id="roundResultBody"></tbody>
+            </table>
+        </div>
+        
+        <button onclick="nextRound()" style="margin-top: 20px;">SIGUIENTE RONDA</button>
+    </div>
+
+    <!-- PANTALLA 6: FINAL -->
+    <div id="screen-final" class="screen">
+        <h1>🏆 GANADOR 🏆</h1>
+        <div id="winnerDisplay"></div>
+        <button onclick="newGame()" style="margin-top:30px;">Nueva Partida</button>
+    </div>
+
+</div>
+
+<!-- MODALS -->
+
+<!-- Modal Leaderboard (Clasificación) -->
+<div id="leaderboardModal" class="modal-overlay">
+    <div class="modal-content">
+        <h2 style="color:var(--accent);">Clasificación</h2>
+        <table style="margin-top:10px;">
+            <thead><tr><th>#</th><th>Jugador</th><th>Puntos</th></tr></thead>
+            <tbody id="leaderboardBody"></tbody>
+        </table>
+        <button class="secondary" onclick="closeGlobalScoreboard()" style="margin-top:20px;">Cerrar</button>
+    </div>
+</div>
+
+<!-- Modal Apuesta Individual -->
+<div id="modalSingleBid" class="modal-overlay">
+    <div class="modal-content">
+        <h2 id="singleBidName"></h2>
+        <p>¿Cuántas vas a ganar?</p>
+        <div class="bid-control" style="justify-content:center; margin: 20px 0;">
+            <button class="bid-btn" onclick="adjSingleBid(-1)">-</button>
+            <span id="singleBidValue" class="bid-value">0</span>
+            <button class="bid-btn" onclick="adjSingleBid(1)">+</button>
+        </div>
+        <button onclick="saveSingleBid()">Confirmar</button>
+    </div>
+</div>
+
+<!-- Modal Bonificaciones -->
+<div id="trickModal" class="modal-overlay">
+    <div class="modal-content">
+        <h2 id="modalWinnerName" style="color:var(--accent);"></h2>
+        <p style="color:#ccc;">¿Bonificaciones?</p>
+        <div class="check-item">
+            <label style="flex-grow:1; display:flex; align-items:center;">
+                <input type="checkbox" id="bonusPirate"> 
+                <div><strong>SK mató Pirata</strong><br><span style="font-size:0.8rem; color:#aaa;">+30 pts por pirata</span></div>
+            </label>
+        </div>
+        <div id="pirateCountDiv" style="display:none; background:#333; padding:10px; border-radius:10px; margin-bottom:10px;">
+            <span>¿Cuántos piratas?</span>
+            <div class="bid-control" style="justify-content:center; margin-top:5px;">
+                <button class="bid-btn" onclick="adjPirate(-1)">-</button>
+                <span id="pirateCountDisplay" class="bid-value">1</span>
+                <button class="bid-btn" onclick="adjPirate(1)">+</button>
+            </div>
+        </div>
+        <div class="check-item">
+            <label style="flex-grow:1; display:flex; align-items:center;">
+                <input type="checkbox" id="bonusMermaid"> 
+                <div><strong>Sirena mató a SK</strong><br><span style="font-size:0.8rem; color:#aaa;">+50 pts</span></div>
+            </label>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:20px;">
+            <button class="secondary danger" onclick="closeModal()">Cancelar</button>
+            <button class="success" onclick="confirmTrick()" style="background:var(--success);">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Score Sheet -->
+<div id="scoreSheetModal" class="modal-overlay" style="align-items: flex-start; padding-top: 50px;">
+    <div class="modal-content" style="max-width: 95%;">
+        <h2 style="color:var(--accent);">Hoja de Puntuación</h2>
+        <p style="font-size:0.8rem; color:#aaa;">Pulsa en una celda para corregir un error.</p>
+        <div class="score-sheet-container">
+            <table class="score-sheet-table" id="scoreSheetTable"></table>
+        </div>
+        <button class="secondary" onclick="closeScoreSheet()" style="margin-top:20px;">Cerrar</button>
+    </div>
+</div>
+
+<!-- Modal Editar Bazas (Manual) -->
+<div id="modalEditTricks" class="modal-overlay">
+    <div class="modal-content">
+        <h2>Editar Bazas</h2>
+        <p style="font-size:0.8rem; color:#aaa;">Ajusta las bazas ganadas por cada uno.<br>Total debe ser: <strong id="editTricksTarget"></strong></p>
+        <div id="editTricksList"></div>
+        <div id="editTricksWarning" style="color:var(--danger); display:none; margin-bottom:10px;">¡La suma no coincide!</div>
+        <button onclick="saveEditedTricks(false)" class="secondary" style="margin-bottom:10px;">Guardar y Seguir Jugando</button>
+        <button onclick="saveEditedTricks(true)" class="warning">Guardar y FINALIZAR RONDA</button>
+        <button onclick="document.getElementById('modalEditTricks').style.display='none'" class="secondary danger" style="margin-top:10px;">Cancelar</button>
+    </div>
+</div>
+
+<!-- Modal Gestión Jugadores -->
+<div id="modalPlayerManager" class="modal-overlay">
+    <div class="modal-content">
+        <h2>Gestión Jugadores</h2>
+        <div id="managerList" style="margin-bottom:20px;"></div>
+        <hr style="border-color:#444;">
+        <h3>Añadir Nuevo</h3>
+        <input type="text" id="midGameName" placeholder="Nombre...">
+        <input type="number" id="midGameScore" placeholder="Puntos Iniciales (0)">
+        <button class="secondary" style="font-size:0.8rem; padding:5px;" onclick="copyMinScore()">Copiar Puntuación Mínima</button>
+        <button onclick="addMidGamePlayer()" style="margin-top:15px;">Añadir a la Partida</button>
+        <button onclick="document.getElementById('modalPlayerManager').style.display='none'" class="secondary danger" style="margin-top:10px;">Cerrar</button>
+    </div>
+</div>
+
+<script>
+    // --- ESTRUCTURA DE DATOS ---
+    let players = [];
+    let historyData = []; 
+    let currentRound = 1;
+    const maxRounds = 10;
+    let dealerIndex = 0;
+    let currentTrick = 1;
+    let nextDealerIndex = -1; // Para la regla "lastLeader"
+    let dealerMode = 'lastLeader'; // 'lastLeader' or 'rotate'
+    
+    // Temps
+    let tempWinnerIndex = -1;
+    let pirateCount = 1;
+    let singleBidTempPlayer = -1;
+    let singleBidValue = 0;
+    let bidsDone = [];
+
+    // --- LOCAL STORAGE ---
+    function saveState() {
+        const state = {
+            players, historyData, currentRound, dealerIndex, currentTrick, nextDealerIndex, dealerMode, screen: getCurrentScreenId()
+        };
+        localStorage.setItem('skullKingPro_v5', JSON.stringify(state));
+    }
+
+    function loadState() {
+        const raw = localStorage.getItem('skullKingPro_v5');
+        if (!raw) return false;
+        try {
+            const state = JSON.parse(raw);
+            players = state.players || [];
+            historyData = state.historyData || [];
+            currentRound = state.currentRound || 1;
+            dealerIndex = state.dealerIndex || 0;
+            currentTrick = state.currentTrick || 1;
+            nextDealerIndex = state.nextDealerIndex !== undefined ? state.nextDealerIndex : -1;
+            dealerMode = state.dealerMode || 'lastLeader';
+            
+            if (state.screen && state.screen !== 'screen-setup') {
+                if(state.screen === 'screen-play') setupPlayScreenUI();
+                else if(state.screen === 'screen-bidding') prepareBiddingScreen();
+                else if(state.screen === 'screen-secret-bidding') prepareSecretBidding();
+                else if(state.screen === 'screen-round-result') { 
+                     setTimeout(() => { if(document.getElementById('roundResultBody').innerHTML === "") renderRoundResultsTable(); }, 100);
+                }
+                showScreen(state.screen);
+                document.getElementById('screen-setup').classList.remove('active');
+            }
+            // Restaurar selector en setup
+            document.getElementById('dealerModeSelect').value = dealerMode;
+            
+            return true;
+        } catch(e) {
+            console.error(e);
+            return false;
+        }
+    }
+
+    function clearStorage() {
+        localStorage.removeItem('skullKingPro_v5');
+        location.reload();
+    }
+
+    function getCurrentScreenId() {
+        const screens = document.querySelectorAll('.screen');
+        for (let s of screens) {
+            if (s.classList.contains('active')) return s.id;
+        }
+        return 'screen-setup';
+    }
+
+    window.onload = function() {
+        if(localStorage.getItem('skullKingPro_v5')) {
+            document.getElementById('resumeArea').style.display = 'block';
+            document.getElementById('btnStart').style.display = 'none';
+        }
+    }
+
+    // --- SETUP INICIAL ---
+    function handleEnter(e) { if(e.key === 'Enter') addPlayerSetup(); }
+
+    function addPlayerSetup() {
+        const input = document.getElementById('newPlayerName');
+        const name = input.value.trim();
+        if (name) {
+            players.push({ name: name, score: 0, bid: 0, tricks: 0, bonus: 0 });
+            updateSetupList();
+            input.value = "";
+            input.focus();
+        }
+    }
+
+    function removePlayerSetup(index) {
+        players.splice(index, 1);
+        updateSetupList();
+    }
+
+    function updateSetupList() {
+        const list = document.getElementById('setupList');
+        list.innerHTML = players.map((p, i) => `
+            <div class="player-card">
+                <span style="font-weight:bold; font-size:1.1rem;">${i + 1}. ${p.name}</span>
+                <button onclick="removePlayerSetup(${i})" style="width:auto; padding:5px 15px; background:#444; color:#aaa; margin:0;">✕</button>
+            </div>
+        `).join('');
+        
+        const btn = document.getElementById('btnStart');
+        if(players.length >= 2) {
+             btn.style.display = 'block';
+             btn.innerText = `EMPEZAR CON ${players.length} JUGADORES`;
+             document.getElementById('resumeArea').style.display = 'none';
+        }
+    }
+
+    function newGame() {
+        if(players.length < 2) return;
+        localStorage.removeItem('skullKingPro_v5');
+        
+        // Guardar modo de dealer seleccionado
+        dealerMode = document.getElementById('dealerModeSelect').value;
+        
+        dealerIndex = Math.floor(Math.random() * players.length); // Primera ronda azar
+        currentRound = 1;
+        historyData = [];
+        players.forEach(p => p.score = 0);
+        nextDealerIndex = -1; // Reset
+        startRound(1);
+    }
+
+    function restoreGame() {
+        if(loadState()) {
+            document.getElementById('screen-setup').classList.remove('active');
+            updateSetupList();
+        } else {
+            alert("Error al recuperar.");
+        }
+    }
+
+    // --- UI HELPERS ---
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        window.scrollTo(0,0);
+
+        const btnScore = document.getElementById('btnScoreSheet');
+        const btnLeader = document.getElementById('btnLeaderboard');
+        const btnOpt = document.getElementById('btnOptions');
+        
+        if (id === 'screen-setup' || id === 'screen-final') {
+            btnScore.style.display = 'none';
+            btnLeader.style.display = 'none';
+            btnOpt.style.display = 'none';
+        } else {
+            btnScore.style.display = 'flex';
+            btnLeader.style.display = 'flex';
+            btnOpt.style.display = 'flex';
+        }
+        saveState();
+    }
+
+    // --- JUEGO CORE ---
+    function startRound(r) {
+        currentRound = r;
+        currentTrick = 1;
+        players.forEach(p => { p.bid = 0; p.tricks = 0; p.bonus = 0; });
+        
+        // LOGICA DE REPARTO CONFIGURABLE
+        if (r > 1) {
+            if (dealerMode === 'rotate') {
+                // Modo Clásico (Rotatorio)
+                dealerIndex = (dealerIndex + 1) % players.length;
+            } else {
+                // Modo House (Last Leader)
+                if (nextDealerIndex !== -1) {
+                    dealerIndex = nextDealerIndex;
+                } else {
+                    // Fallback
+                    dealerIndex = (dealerIndex + 1) % players.length;
+                }
+            }
+            // Validar que el jugador siga existiendo
+            if(dealerIndex >= players.length) dealerIndex = 0;
+        }
+        
+        prepareSecretBidding();
+    }
+
+    function confirmRestartRound() {
+        if(confirm("¿Reiniciar esta ronda? Se borrarán las bazas actuales.")) {
+            currentTrick = 1;
+            players.forEach(p => { p.tricks = 0; p.bonus = 0; });
+            prepareSecretBidding();
+        }
+    }
+
+    // --- FASE 1: SECRET BIDDING ---
+    function prepareSecretBidding() {
+        bidsDone = new Array(players.length).fill(false);
+        document.getElementById('secretRoundNum').innerText = currentRound;
+        document.getElementById('secretCardsNum').innerText = currentRound;
+        
+        const select = document.getElementById('secretDealerSelect');
+        select.innerHTML = players.map((p, i) => `
+            <option value="${i}" ${i === dealerIndex ? 'selected' : ''}>${p.name}</option>
+        `).join('');
+
+        renderSecretGrid();
+        showScreen('screen-secret-bidding');
+    }
+
+    function manualChangeDealer(val) {
+        dealerIndex = parseInt(val);
+        saveState();
+    }
+
+    function renderSecretGrid() {
+        const grid = document.getElementById('secretGrid');
+        grid.innerHTML = players.map((p, i) => `
+            <button class="player-select-btn ${bidsDone[i] ? 'done' : ''}" onclick="openSingleBid(${i})">
+                ${p.name}<br>
+                ${bidsDone[i] ? '✅' : '❓'}
+            </button>
+        `).join('');
+        
+        if(bidsDone.length > 0 && bidsDone.every(Boolean)) {
+             setTimeout(() => skipToSummary(), 500);
+        }
+    }
+
+    function openSingleBid(idx) {
+        if(bidsDone[idx]) return;
+        singleBidTempPlayer = idx;
+        singleBidValue = 0;
+        document.getElementById('singleBidName').innerText = players[idx].name;
+        document.getElementById('singleBidValue').innerText = "0";
+        document.getElementById('modalSingleBid').style.display = 'flex';
+    }
+
+    function adjSingleBid(n) {
+        singleBidValue += n;
+        if(singleBidValue < 0) singleBidValue = 0;
+        if(singleBidValue > currentRound) singleBidValue = currentRound;
+        document.getElementById('singleBidValue').innerText = singleBidValue;
+    }
+
+    function saveSingleBid() {
+        players[singleBidTempPlayer].bid = singleBidValue;
+        bidsDone[singleBidTempPlayer] = true;
+        document.getElementById('modalSingleBid').style.display = 'none';
+        renderSecretGrid();
+        saveState();
+    }
+
+    function skipToSummary() { prepareBiddingScreen(); }
+
+    // --- FASE 2: BID SUMMARY ---
+    function prepareBiddingScreen() {
+        document.getElementById('bidDealerName').innerText = players[dealerIndex] ? players[dealerIndex].name : '---';
+        const list = document.getElementById('biddingList');
+        list.innerHTML = players.map((p, i) => `
+            <div class="player-card">
+                <span style="width:50%; font-weight:bold;">${p.name}</span>
+                <div class="bid-control">
+                    <button class="bid-btn" onclick="adjBid(${i}, -1)">-</button>
+                    <span id="bid-val-${i}" class="bid-value">${p.bid}</span>
+                    <button class="bid-btn" onclick="adjBid(${i}, 1)">+</button>
+                </div>
+            </div>
+        `).join('');
+        showScreen('screen-bidding');
+    }
+
+    function adjBid(idx, amount) {
+        let val = players[idx].bid + amount;
+        if (val < 0) val = 0;
+        if (val > currentRound) val = currentRound;
+        players[idx].bid = val;
+        document.getElementById(`bid-val-${idx}`).innerText = val;
+        saveState();
+    }
+
+    function submitBids() { setupPlayScreen(); }
+
+    // --- FASE 3: PLAY SCREEN ---
+    function setupPlayScreenUI() {
+        document.getElementById('playRoundNum').innerText = currentRound;
+        document.getElementById('playTotalTricks').innerText = currentRound;
+        
+        const roundFirstLeader = (dealerIndex + 1) % players.length;
+        const trickLeader = (roundFirstLeader + (currentTrick - 1)) % players.length;
+        
+        // Guardar posible next dealer
+        if (currentTrick === currentRound) {
+            nextDealerIndex = trickLeader;
+        }
+
+        document.getElementById('playTrickNum').innerText = currentTrick > currentRound ? 'FIN' : currentTrick;
+        document.getElementById('playLeader').innerText = players[trickLeader] ? players[trickLeader].name : '---';
+
+        document.getElementById('trickButtons').innerHTML = players.map((p, i) => `
+            <button class="winner-btn" onclick="openModal(${i})">${p.name}</button>
+        `).join('');
+
+        updateMiniScoreboard();
+    }
+
+    function setupPlayScreen() {
+        setupPlayScreenUI();
+        showScreen('screen-play');
+    }
+
+    function updateMiniScoreboard() {
+        document.getElementById('miniScoreboard').innerHTML = players.map(p => {
+            const color = p.tricks === p.bid ? 'var(--success)' : (p.tricks > p.bid ? 'var(--danger)' : '#aaa');
+            return `<div style="color:${color}">${p.name}: ${p.tricks} / ${p.bid}</div>`;
+        }).join('');
+    }
+
+    // --- MODAL TRICK / BONUS ---
+    function openModal(idx) {
+        tempWinnerIndex = idx;
+        document.getElementById('modalWinnerName').innerText = players[idx].name;
+        document.getElementById('bonusPirate').checked = false;
+        document.getElementById('bonusMermaid').checked = false;
+        document.getElementById('pirateCountDiv').style.display = 'none';
+        pirateCount = 1;
+        document.getElementById('pirateCountDisplay').innerText = 1;
+        document.getElementById('trickModal').style.display = 'flex';
+    }
+
+    document.getElementById('bonusPirate').addEventListener('change', function() {
+        document.getElementById('pirateCountDiv').style.display = this.checked ? 'block' : 'none';
+    });
+
+    function adjPirate(n) {
+        pirateCount += n;
+        if(pirateCount < 1) pirateCount = 1;
+        if(pirateCount > 5) pirateCount = 5;
+        document.getElementById('pirateCountDisplay').innerText = pirateCount;
+    }
+
+    function closeModal() { document.getElementById('trickModal').style.display = 'none'; }
+
+    function confirmTrick() {
+        if(tempWinnerIndex === -1) return;
+        players[tempWinnerIndex].tricks++;
+
+        let bonus = 0;
+        if(document.getElementById('bonusPirate').checked) bonus += (30 * pirateCount);
+        if(document.getElementById('bonusMermaid').checked) bonus += 50;
+        players[tempWinnerIndex].bonus += bonus;
+
+        closeModal();
+
+        if(currentTrick < currentRound) {
+            currentTrick++;
+            setupPlayScreen(); 
+            saveState();
+        } else {
+            // AL FINALIZAR BAZAS, IR A REVISIÓN EN LUGAR DE RESULTADOS DIRECTOS
+            openEditTricksModal();
+        }
+    }
+
+    // --- MANUAL EDIT / FINALIZE ROUND ---
+    function openEditTricksModal() {
+        document.getElementById('editTricksTarget').innerText = currentRound;
+        const container = document.getElementById('editTricksList');
+        container.innerHTML = players.map((p, i) => `
+            <div class="edit-trick-item">
+                <span>${p.name}</span>
+                <div class="bid-control">
+                    <button class="bid-btn" onclick="adjEditTrick(${i}, -1)">-</button>
+                    <span id="edit-trick-${i}" class="bid-value">${p.tricks}</span>
+                    <button class="bid-btn" onclick="adjEditTrick(${i}, 1)">+</button>
+                </div>
+            </div>
+        `).join('');
+        
+        document.getElementById('editTricksWarning').style.display = 'none';
+        document.getElementById('modalEditTricks').style.display = 'flex';
+    }
+
+    function adjEditTrick(idx, val) {
+        let newVal = players[idx].tricks + val;
+        if(newVal < 0) newVal = 0;
+        players[idx].tricks = newVal;
+        document.getElementById(`edit-trick-${idx}`).innerText = newVal;
+    }
+
+    function saveEditedTricks(finalize) {
+        const total = players.reduce((acc, p) => acc + p.tricks, 0);
+        
+        if(finalize && total !== currentRound) {
+            document.getElementById('editTricksWarning').style.display = 'block';
+            document.getElementById('editTricksWarning').innerText = `Error: Suman ${total}, pero es Ronda ${currentRound}.`;
+            return;
+        }
+
+        document.getElementById('modalEditTricks').style.display = 'none';
+        updateMiniScoreboard();
+        
+        if(finalize) {
+            calcResults();
+        } else {
+            currentTrick = total + 1;
+            setupPlayScreenUI();
+            saveState();
+        }
+    }
+
+    // --- RESULTADOS ---
+    function calculatePoints(bid, tricks, bonus, round) {
+        let pts = 0;
+        let diff = Math.abs(tricks - bid);
+
+        if (bid === 0) {
+            pts = (tricks === 0) ? (round * 10) : -(round * 10);
+        } else {
+            if (tricks === bid) {
+                pts = (20 * tricks) + bonus;
+            } else {
+                pts = -(10 * diff);
+            }
+        }
+        return pts;
+    }
+
+    function calcResults() {
+        let roundData = {
+            round: currentRound,
+            playerData: players.map(p => ({
+                bid: p.bid, tricks: p.tricks, bonus: p.bonus,
+                points: calculatePoints(p.bid, p.tricks, p.bonus, currentRound)
+            }))
+        };
+        
+        if (historyData.length >= currentRound) {
+            historyData[currentRound - 1] = roundData;
+        } else {
+            historyData.push(roundData);
+        }
+
+        recalculateTotalScores();
+        renderRoundResultsTable();
+        showScreen('screen-round-result');
+    }
+
+    function recalculateTotalScores() {
+        players.forEach(p => p.score = 0);
+        historyData.forEach(roundItem => {
+            roundItem.playerData.forEach((pd, pIndex) => {
+                if(players[pIndex]) players[pIndex].score += pd.points;
+            });
+        });
+        saveState();
+    }
+
+    function renderRoundResultsTable() {
+        const currentData = historyData[currentRound - 1];
+        if(!currentData) return;
+        const tbody = document.getElementById('roundResultBody');
+        tbody.innerHTML = "";
+        document.getElementById('resultRoundNum').innerText = currentRound;
+
+        players.forEach((p, i) => {
+            const pStats = currentData.playerData[i] || {bid:0, tricks:0, points:0};
+            const color = pStats.points >= 0 ? 'var(--success)' : 'var(--danger)';
+            tbody.innerHTML += `
+                <tr>
+                    <td style="text-align:left; padding-left:10px;">${p.name}</td>
+                    <td>${pStats.bid}</td>
+                    <td>${pStats.tricks}</td>
+                    <td style="color:${color}; font-weight:bold;">${pStats.points > 0 ? '+'+pStats.points : pStats.points}</td>
+                </tr>
+            `;
+        });
+    }
+
+    function nextRound() {
+        if(currentRound < maxRounds) {
+            startRound(currentRound + 1);
+        } else {
+            showFinal();
+        }
+    }
+
+    function showFinal() {
+        recalculateTotalScores(); 
+        const sorted = [...players].sort((a,b) => b.score - a.score);
+        document.getElementById('winnerDisplay').innerHTML = sorted.map((p, i) => `
+            <div class="player-card" style="background:${i===0 ? 'var(--accent)' : '#333'}; color:${i===0 ? 'black' : 'white'};">
+                <div style="font-size:1.2rem; font-weight:bold;">#${i+1} ${p.name}</div>
+                <div style="font-size:1.5rem; font-weight:bold;">${p.score} pts</div>
+            </div>
+        `).join('');
+        showScreen('screen-final');
+    }
+
+    // --- LEADERBOARD & SHEET ---
+    function openGlobalScoreboard() {
+        const sorted = [...players].sort((a,b) => b.score - a.score);
+        document.getElementById('leaderboardBody').innerHTML = sorted.map((p, i) => `
+            <tr>
+                <td style="font-weight:bold; color:${i===0 ? 'var(--accent)' : '#aaa'}">#${i + 1}</td>
+                <td>${p.name}</td>
+                <td style="font-weight:bold; color:${i===0 ? 'var(--accent)' : 'white'}">${p.score}</td>
+            </tr>
+        `).join('');
+        document.getElementById('leaderboardModal').style.display = 'flex';
+    }
+    function closeGlobalScoreboard() { document.getElementById('leaderboardModal').style.display = 'none'; }
+
+    function openScoreSheet() {
+        renderScoreSheet();
+        document.getElementById('scoreSheetModal').style.display = 'flex';
+    }
+    function closeScoreSheet() { document.getElementById('scoreSheetModal').style.display = 'none'; }
+
+    function renderScoreSheet() {
+        const table = document.getElementById('scoreSheetTable');
+        let html = `<thead><tr><th>R</th>`;
+        players.forEach(p => {
+            html += `<th colspan="3" style="border-left: 2px solid #777;">${p.name.substring(0,6)}</th>`;
+        });
+        html += `</tr></thead><tbody>`;
+
+        let runningTotals = new Array(players.length).fill(0);
+
+        for(let r=1; r <= currentRound; r++) {
+            if(r > historyData.length) break;
+            const rData = historyData[r-1];
+            html += `<tr><td><strong>${r}</strong></td>`;
+            for(let i=0; i<players.length; i++) {
+                const pd = rData.playerData[i];
+                if(pd) {
+                    runningTotals[i] += pd.points;
+                    html += `
+                        <td class="clickable" style="border-left: 2px solid #777;" onclick="editHistory(${r-1}, ${i}, 'bid')">${pd.bid}</td>
+                        <td class="clickable" onclick="editHistory(${r-1}, ${i}, 'tricks')">${pd.tricks}</td>
+                        <td style="font-weight:bold;">${runningTotals[i]}</td>
+                    `;
+                } else {
+                    html += `<td colspan="3" style="border-left:2px solid #777;">-</td>`;
+                }
+            }
+            html += `</tr>`;
+        }
+        html += `</tbody>`;
+        table.innerHTML = html;
+    }
+
+    function editHistory(roundIndex, playerIndex, field) {
+        const rData = historyData[roundIndex];
+        const pData = rData.playerData[playerIndex];
+        const currentVal = pData[field];
+        
+        const newValRaw = prompt(`Editar ${field==='bid'?'Apuesta':'Bazas'} (R${roundIndex+1}):`, currentVal);
+        
+        if (newValRaw !== null) {
+            const newVal = parseInt(newValRaw);
+            if (!isNaN(newVal) && newVal >= 0) {
+                pData[field] = newVal;
+                pData.points = calculatePoints(pData.bid, pData.tricks, pData.bonus, rData.round);
+                recalculateTotalScores();
+                renderScoreSheet();
+            }
+        }
+    }
+
+    // --- PLAYER MANAGER ---
+    function openPlayerManager() {
+        const list = document.getElementById('managerList');
+        list.innerHTML = players.map((p, i) => `
+            <div class="player-card" style="padding:10px;">
+                <span>${p.name} (${p.score} pts)</span>
+                <button class="danger" style="width:auto; font-size:0.8rem; padding:5px 10px; margin:0;" onclick="removeMidGamePlayer(${i})">Eliminar</button>
+            </div>
+        `).join('');
+        document.getElementById('modalPlayerManager').style.display = 'flex';
+    }
+
+    function copyMinScore() {
+        if(players.length === 0) return;
+        const min = Math.min(...players.map(p => p.score));
+        document.getElementById('midGameScore').value = min;
+    }
+
+    function addMidGamePlayer() {
+        const name = document.getElementById('midGameName').value.trim();
+        const score = parseInt(document.getElementById('midGameScore').value) || 0;
+        
+        if(name) {
+            players.push({ name: name, score: score, bid: 0, tricks: 0, bonus: 0 });
+            historyData.forEach(round => round.playerData.push(null));
+            document.getElementById('midGameName').value = "";
+            document.getElementById('midGameScore').value = "";
+            
+            if(getCurrentScreenId() === 'screen-secret-bidding') {
+                bidsDone.push(false);
+                const select = document.getElementById('secretDealerSelect');
+                select.innerHTML = players.map((p, i) => `
+                    <option value="${i}" ${i === dealerIndex ? 'selected' : ''}>${p.name}</option>
+                `).join('');
+                renderSecretGrid();
+            }
+            openPlayerManager();
+            saveState();
+            if(getCurrentScreenId() === 'screen-setup') updateSetupList();
+            alert(`${name} añadido con ${score} puntos.`);
+        }
+    }
+
+    function removeMidGamePlayer(index) {
+        if(!confirm(`¿Seguro que quieres eliminar a ${players[index].name}?`)) return;
+        players.splice(index, 1);
+        historyData.forEach(round => { if(round.playerData.length > index) round.playerData.splice(index, 1); });
+        if(dealerIndex >= players.length) dealerIndex = 0;
+        if(bidsDone.length > index) bidsDone.splice(index, 1);
+        openPlayerManager();
+        saveState();
+        location.reload(); 
+    }
+
+</script>
+</body>
+</html>
