@@ -6,18 +6,25 @@
     
     <title>Skull King App</title>
 
-    <!-- INICIO: CONFIGURACIÓN DEL ICONO -->
-    <!-- Icono estándar para navegadores -->
-    <link rel="icon" type="image/png" href="icono.png">
+    <!-- ============================================== -->
+    <!-- ZONA DE CONFIGURACIÓN DEL ICONO (IMPORTANTE)   -->
+    <!-- ============================================== -->
     
-    <!-- Icono para iPhone/iPad (Apple Touch Icon) -->
+    <!-- 1. Conexión con el archivo manifest (Para Android/Chrome) -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- 2. Iconos directos (Para iPhone, iPad y Navegadores) -->
+    <link rel="icon" type="image/png" href="icono.png">
     <link rel="apple-touch-icon" href="icono.png">
     
-    <!-- Hacen que la app se vea a pantalla completa al abrirla desde el inicio -->
+    <!-- 3. Modo Pantalla Completa (Para que parezca una App real) -->
+    <meta name="theme-color" content="#ffd700">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <!-- FIN: CONFIGURACIÓN DEL ICONO -->
+    <meta name="apple-mobile-web-app-title" content="Skull King">
+
+    <!-- ============================================== -->
     
 <style>
         :root {
