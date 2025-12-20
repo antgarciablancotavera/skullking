@@ -3,35 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    
     <title>Skull King App</title>
 
-    <!-- ============================================== -->
-    <!-- ZONA DE CONFIGURACIÓN DEL ICONO (IMPORTANTE)   -->
-    <!-- ============================================== -->
-    
-    <!-- 1. Conexión con el archivo manifest (Para Android/Chrome) -->
+    <!-- 1. MANIFEST (ANDROID) -->
     <link rel="manifest" href="manifest.json">
 
-    <!-- 2. Iconos directos (Para iPhone, iPad y Navegadores) -->
+    <!-- 2. ICONOS (IOS & WEB) -->
     <link rel="icon" type="image/png" href="icono.png">
     <link rel="apple-touch-icon" href="icono.png">
     
-    <!-- 3. Modo Pantalla Completa (Para que parezca una App real) -->
+    <!-- 3. MODO APP -->
     <meta name="theme-color" content="#ffd700">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Skull King">
 
-    <!-- ============================================== -->
-    
-<style>
+    <style>
         :root {
             --bg-color: #1a1a1a;
             --card-bg: #2d2d2d;
             --text-color: #ffffff;
-            --accent: #ffd700; /* Dorado */
+            --accent: #ffd700;
             --accent-dark: #b8860b;
             --danger: #ff4444;
             --success: #00C851;
@@ -51,6 +44,8 @@
 
         .container {
             padding: 20px;
+            /* CAMBIO: MÁS ESPACIO ARRIBA PARA LOS BOTONES FLOTANTES */
+            padding-top: 80px; 
             padding-bottom: 80px;
             max-width: 600px;
             margin: 0 auto;
@@ -148,7 +143,7 @@
         }
         .info-label { color: #aaa; font-size: 0.9rem; text-transform: uppercase; }
         .info-value { font-size: 1.3rem; font-weight: bold; color: white; margin-bottom: 5px; }
-        .highlight { color: var(--success); font-size: 1.5rem; }
+        .highlight { color: var(--success); font-size: 2rem; display: block; margin: 5px 0; }
 
         .winner-grid {
             display: grid;
@@ -169,7 +164,6 @@
             border-color: var(--accent);
         }
 
-        /* TABLAS Y SHEET */
         table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
         th { background: var(--accent); color: black; padding: 10px 5px; text-align: center; }
         td { border-bottom: 1px solid #444; padding: 10px 5px; text-align: center; }
@@ -189,7 +183,6 @@
             cursor: pointer; text-decoration: underline; text-decoration-style: dotted; color: var(--accent);
         }
 
-        /* MODALES */
         .modal-overlay {
             position: fixed; top: 0; left: 0; right: 0; bottom: 0;
             background: rgba(0,0,0,0.95);
@@ -217,7 +210,7 @@
         }
         .check-item input { transform: scale(1.5); margin-right: 15px; }
 
-        /* Botones Flotantes */
+        /* BOTONES FLOTANTES */
         .fab {
             position: fixed;
             width: 50px; height: 50px;
@@ -237,7 +230,6 @@
         .active { display: block; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        /* Secret Bidding Grid */
         .secret-grid {
             display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;
         }
@@ -248,10 +240,17 @@
             background: #222; color: #666; border-color: #333; opacity: 0.5; pointer-events: none;
         }
 
+        /* CAMBIO: Botón de reset ya no es absoluto, ahora es relativo y centrado */
         .round-menu-btn {
-            position: absolute; top: 10px; right: 10px;
-            background: transparent; border: 1px solid #666; color: #aaa;
-            font-size: 0.8rem; padding: 5px 10px; width: auto; margin: 0; box-shadow: none;
+            background: transparent;
+            border: 1px solid #666;
+            color: #888;
+            font-size: 0.8rem;
+            padding: 5px 15px;
+            width: auto;
+            margin: 10px auto 0 auto; /* Centrado */
+            border-radius: 20px;
+            display: inline-block;
         }
 
         .edit-trick-item {
@@ -273,7 +272,7 @@
     <!-- PANTALLA 1: SETUP -->
     <div id="screen-setup" class="screen active">
         <h1>☠️ Skull King ☠️</h1>
-        <p style="text-align:center; color:#aaa;">Versión 5.0</p>
+        <p style="text-align:center; color:#aaa;">Versión 5.3</p>
         
         <div class="info-box">
             <p>Añade jugadores:</p>
@@ -326,9 +325,10 @@
     <div id="screen-bidding" class="screen">
         <h2>Resumen Apuestas</h2>
         <div class="info-box">
-            <button class="round-menu-btn" onclick="confirmRestartRound()">↻ Repetir Ronda</button>
             <div class="info-label">Reparte</div>
             <div class="info-value" id="bidDealerName"></div>
+            <!-- Botón movido al final del box -->
+            <button class="round-menu-btn" onclick="confirmRestartRound()">↻ Repetir Ronda</button>
         </div>
 
         <p style="text-align:center; margin-bottom: 20px; font-size:0.9rem;">Verificad que todo está correcto:</p>
@@ -341,14 +341,19 @@
     <!-- PANTALLA 4: JUEGO -->
     <div id="screen-play" class="screen">
         <div class="info-box">
-             <button class="round-menu-btn" onclick="confirmRestartRound()">↻ Repetir Ronda</button>
-            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-                <span>Ronda <b id="playRoundNum"></b></span>
-                <span>Baza <b id="playTrickNum"></b>/<span id="playTotalTricks"></span></span>
+            <!-- REORDENADO: Primero a quién le toca (Grande), luego info, luego reset -->
+            
+            <div class="info-label" style="margin-top:5px;">LE TOCA SALIR A:</div>
+            <div class="info-value highlight" id="playLeader" style="color: var(--success);"></div>
+            
+            <hr style="border-color:#444; opacity:0.3; margin: 15px 0;">
+            
+            <div style="display:flex; justify-content:center; gap: 20px; color: #aaa; font-size: 0.9rem;">
+                <span>Ronda <b id="playRoundNum" style="color:white;"></b></span>
+                <span>Baza <b id="playTrickNum" style="color:white;"></b> de <span id="playTotalTricks"></span></span>
             </div>
-            <hr style="border-color:#444; opacity:0.3;">
-            <div class="info-label" style="margin-top:10px;">LE TOCA SALIR A:</div>
-            <div class="info-value highlight" id="playLeader"></div>
+
+            <button class="round-menu-btn" onclick="confirmRestartRound()" style="margin-top:15px;">↻ Repetir Ronda</button>
         </div>
 
         <h3 style="color:#fff; font-weight:normal;">¿Quién ganó la baza?</h3>
@@ -395,8 +400,6 @@
 </div>
 
 <!-- MODALS -->
-
-<!-- Modal Leaderboard (Clasificación) -->
 <div id="leaderboardModal" class="modal-overlay">
     <div class="modal-content">
         <h2 style="color:var(--accent);">Clasificación</h2>
@@ -408,7 +411,6 @@
     </div>
 </div>
 
-<!-- Modal Apuesta Individual -->
 <div id="modalSingleBid" class="modal-overlay">
     <div class="modal-content">
         <h2 id="singleBidName"></h2>
@@ -422,7 +424,6 @@
     </div>
 </div>
 
-<!-- Modal Bonificaciones -->
 <div id="trickModal" class="modal-overlay">
     <div class="modal-content">
         <h2 id="modalWinnerName" style="color:var(--accent);"></h2>
@@ -454,7 +455,6 @@
     </div>
 </div>
 
-<!-- Modal Score Sheet -->
 <div id="scoreSheetModal" class="modal-overlay" style="align-items: flex-start; padding-top: 50px;">
     <div class="modal-content" style="max-width: 95%;">
         <h2 style="color:var(--accent);">Hoja de Puntuación</h2>
@@ -466,7 +466,6 @@
     </div>
 </div>
 
-<!-- Modal Editar Bazas (Manual) -->
 <div id="modalEditTricks" class="modal-overlay">
     <div class="modal-content">
         <h2>Editar Bazas</h2>
@@ -479,7 +478,6 @@
     </div>
 </div>
 
-<!-- Modal Gestión Jugadores -->
 <div id="modalPlayerManager" class="modal-overlay">
     <div class="modal-content">
         <h2>Gestión Jugadores</h2>
@@ -495,33 +493,31 @@
 </div>
 
 <script>
-    // --- ESTRUCTURA DE DATOS ---
+    // --- JS IGUAL QUE ANTES ---
     let players = [];
     let historyData = []; 
     let currentRound = 1;
     const maxRounds = 10;
     let dealerIndex = 0;
     let currentTrick = 1;
-    let nextDealerIndex = -1; // Para la regla "lastLeader"
-    let dealerMode = 'lastLeader'; // 'lastLeader' or 'rotate'
+    let nextDealerIndex = -1;
+    let dealerMode = 'lastLeader';
     
-    // Temps
     let tempWinnerIndex = -1;
     let pirateCount = 1;
     let singleBidTempPlayer = -1;
     let singleBidValue = 0;
     let bidsDone = [];
 
-    // --- LOCAL STORAGE ---
     function saveState() {
         const state = {
             players, historyData, currentRound, dealerIndex, currentTrick, nextDealerIndex, dealerMode, screen: getCurrentScreenId()
         };
-        localStorage.setItem('skullKingPro_v5', JSON.stringify(state));
+        localStorage.setItem('skullKingPro_v5_3', JSON.stringify(state));
     }
 
     function loadState() {
-        const raw = localStorage.getItem('skullKingPro_v5');
+        const raw = localStorage.getItem('skullKingPro_v5_3');
         if (!raw) return false;
         try {
             const state = JSON.parse(raw);
@@ -543,18 +539,15 @@
                 showScreen(state.screen);
                 document.getElementById('screen-setup').classList.remove('active');
             }
-            // Restaurar selector en setup
-            document.getElementById('dealerModeSelect').value = dealerMode;
+            const dealerSelect = document.getElementById('dealerModeSelect');
+            if(dealerSelect) dealerSelect.value = dealerMode;
             
             return true;
-        } catch(e) {
-            console.error(e);
-            return false;
-        }
+        } catch(e) { console.error(e); return false; }
     }
 
     function clearStorage() {
-        localStorage.removeItem('skullKingPro_v5');
+        localStorage.removeItem('skullKingPro_v5_3');
         location.reload();
     }
 
@@ -567,13 +560,12 @@
     }
 
     window.onload = function() {
-        if(localStorage.getItem('skullKingPro_v5')) {
+        if(localStorage.getItem('skullKingPro_v5_3')) {
             document.getElementById('resumeArea').style.display = 'block';
             document.getElementById('btnStart').style.display = 'none';
         }
     }
 
-    // --- SETUP INICIAL ---
     function handleEnter(e) { if(e.key === 'Enter') addPlayerSetup(); }
 
     function addPlayerSetup() {
@@ -611,16 +603,13 @@
 
     function newGame() {
         if(players.length < 2) return;
-        localStorage.removeItem('skullKingPro_v5');
-        
-        // Guardar modo de dealer seleccionado
+        localStorage.removeItem('skullKingPro_v5_3');
         dealerMode = document.getElementById('dealerModeSelect').value;
-        
-        dealerIndex = Math.floor(Math.random() * players.length); // Primera ronda azar
+        dealerIndex = Math.floor(Math.random() * players.length);
         currentRound = 1;
         historyData = [];
         players.forEach(p => p.score = 0);
-        nextDealerIndex = -1; // Reset
+        nextDealerIndex = -1;
         startRound(1);
     }
 
@@ -633,7 +622,6 @@
         }
     }
 
-    // --- UI HELPERS ---
     function showScreen(id) {
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         document.getElementById(id).classList.add('active');
@@ -655,27 +643,21 @@
         saveState();
     }
 
-    // --- JUEGO CORE ---
     function startRound(r) {
         currentRound = r;
         currentTrick = 1;
         players.forEach(p => { p.bid = 0; p.tricks = 0; p.bonus = 0; });
         
-        // LOGICA DE REPARTO CONFIGURABLE
         if (r > 1) {
             if (dealerMode === 'rotate') {
-                // Modo Clásico (Rotatorio)
                 dealerIndex = (dealerIndex + 1) % players.length;
             } else {
-                // Modo House (Last Leader)
                 if (nextDealerIndex !== -1) {
                     dealerIndex = nextDealerIndex;
                 } else {
-                    // Fallback
                     dealerIndex = (dealerIndex + 1) % players.length;
                 }
             }
-            // Validar que el jugador siga existiendo
             if(dealerIndex >= players.length) dealerIndex = 0;
         }
         
@@ -690,7 +672,6 @@
         }
     }
 
-    // --- FASE 1: SECRET BIDDING ---
     function prepareSecretBidding() {
         bidsDone = new Array(players.length).fill(false);
         document.getElementById('secretRoundNum').innerText = currentRound;
@@ -750,7 +731,6 @@
 
     function skipToSummary() { prepareBiddingScreen(); }
 
-    // --- FASE 2: BID SUMMARY ---
     function prepareBiddingScreen() {
         document.getElementById('bidDealerName').innerText = players[dealerIndex] ? players[dealerIndex].name : '---';
         const list = document.getElementById('biddingList');
@@ -778,7 +758,6 @@
 
     function submitBids() { setupPlayScreen(); }
 
-    // --- FASE 3: PLAY SCREEN ---
     function setupPlayScreenUI() {
         document.getElementById('playRoundNum').innerText = currentRound;
         document.getElementById('playTotalTricks').innerText = currentRound;
@@ -786,7 +765,6 @@
         const roundFirstLeader = (dealerIndex + 1) % players.length;
         const trickLeader = (roundFirstLeader + (currentTrick - 1)) % players.length;
         
-        // Guardar posible next dealer
         if (currentTrick === currentRound) {
             nextDealerIndex = trickLeader;
         }
@@ -813,7 +791,6 @@
         }).join('');
     }
 
-    // --- MODAL TRICK / BONUS ---
     function openModal(idx) {
         tempWinnerIndex = idx;
         document.getElementById('modalWinnerName').innerText = players[idx].name;
@@ -854,12 +831,10 @@
             setupPlayScreen(); 
             saveState();
         } else {
-            // AL FINALIZAR BAZAS, IR A REVISIÓN EN LUGAR DE RESULTADOS DIRECTOS
             openEditTricksModal();
         }
     }
 
-    // --- MANUAL EDIT / FINALIZE ROUND ---
     function openEditTricksModal() {
         document.getElementById('editTricksTarget').innerText = currentRound;
         const container = document.getElementById('editTricksList');
@@ -906,7 +881,6 @@
         }
     }
 
-    // --- RESULTADOS ---
     function calculatePoints(bid, tricks, bonus, round) {
         let pts = 0;
         let diff = Math.abs(tricks - bid);
@@ -994,7 +968,6 @@
         showScreen('screen-final');
     }
 
-    // --- LEADERBOARD & SHEET ---
     function openGlobalScoreboard() {
         const sorted = [...players].sort((a,b) => b.score - a.score);
         document.getElementById('leaderboardBody').innerHTML = sorted.map((p, i) => `
@@ -1065,7 +1038,6 @@
         }
     }
 
-    // --- PLAYER MANAGER ---
     function openPlayerManager() {
         const list = document.getElementById('managerList');
         list.innerHTML = players.map((p, i) => `
