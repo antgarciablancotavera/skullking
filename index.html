@@ -44,8 +44,7 @@
 
         .container {
             padding: 20px;
-            /* CAMBIO: MÁS ESPACIO ARRIBA PARA LOS BOTONES FLOTANTES */
-            padding-top: 80px; 
+            padding-top: 80px; /* Espacio para botones flotantes */
             padding-bottom: 80px;
             max-width: 600px;
             margin: 0 auto;
@@ -240,7 +239,6 @@
             background: #222; color: #666; border-color: #333; opacity: 0.5; pointer-events: none;
         }
 
-        /* CAMBIO: Botón de reset ya no es absoluto, ahora es relativo y centrado */
         .round-menu-btn {
             background: transparent;
             border: 1px solid #666;
@@ -248,9 +246,9 @@
             font-size: 0.8rem;
             padding: 5px 15px;
             width: auto;
-            margin: 10px auto 0 auto; /* Centrado */
             border-radius: 20px;
             display: inline-block;
+            margin: 0; /* Reseteamos margen para alinearlo con flex */
         }
 
         .edit-trick-item {
@@ -272,7 +270,7 @@
     <!-- PANTALLA 1: SETUP -->
     <div id="screen-setup" class="screen active">
         <h1>☠️ Skull King ☠️</h1>
-        <p style="text-align:center; color:#aaa;">Versión 5.3</p>
+        <p style="text-align:center; color:#aaa;">Versión 5.4</p>
         
         <div class="info-box">
             <p>Añade jugadores:</p>
@@ -325,10 +323,14 @@
     <div id="screen-bidding" class="screen">
         <h2>Resumen Apuestas</h2>
         <div class="info-box">
-            <div class="info-label">Reparte</div>
-            <div class="info-value" id="bidDealerName"></div>
-            <!-- Botón movido al final del box -->
-            <button class="round-menu-btn" onclick="confirmRestartRound()">↻ Repetir Ronda</button>
+            <!-- CABECERA DE CAJA: REPARTIDOR Y BOTON REPETIR -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <div style="text-align:left;">
+                    <span class="info-label">REPARTE</span><br>
+                    <span class="info-value" id="bidDealerName" style="font-size:1.1rem;"></span>
+                </div>
+                <button class="round-menu-btn" onclick="confirmRestartRound()">↻ Repetir Ronda</button>
+            </div>
         </div>
 
         <p style="text-align:center; margin-bottom: 20px; font-size:0.9rem;">Verificad que todo está correcto:</p>
@@ -341,19 +343,22 @@
     <!-- PANTALLA 4: JUEGO -->
     <div id="screen-play" class="screen">
         <div class="info-box">
-            <!-- REORDENADO: Primero a quién le toca (Grande), luego info, luego reset -->
+            <!-- FILA SUPERIOR: INFO RONDA + BOTON REPETIR -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <div style="text-align:left; color:#aaa; font-size:0.9rem;">
+                    Ronda <b style="color:white;" id="playRoundNum"></b>
+                    &nbsp;&nbsp;&nbsp;
+                    Baza <b style="color:white;" id="playTrickNum"></b> de <span id="playTotalTricks"></span>
+                </div>
+                <button class="round-menu-btn" onclick="confirmRestartRound()">↻ Repetir Ronda</button>
+            </div>
             
+            <!-- SEPARADOR -->
+            <hr style="border-color:#444; opacity:0.3; margin-bottom:15px;">
+            
+            <!-- ZONA INFERIOR: LE TOCA A -->
             <div class="info-label" style="margin-top:5px;">LE TOCA SALIR A:</div>
             <div class="info-value highlight" id="playLeader" style="color: var(--success);"></div>
-            
-            <hr style="border-color:#444; opacity:0.3; margin: 15px 0;">
-            
-            <div style="display:flex; justify-content:center; gap: 20px; color: #aaa; font-size: 0.9rem;">
-                <span>Ronda <b id="playRoundNum" style="color:white;"></b></span>
-                <span>Baza <b id="playTrickNum" style="color:white;"></b> de <span id="playTotalTricks"></span></span>
-            </div>
-
-            <button class="round-menu-btn" onclick="confirmRestartRound()" style="margin-top:15px;">↻ Repetir Ronda</button>
         </div>
 
         <h3 style="color:#fff; font-weight:normal;">¿Quién ganó la baza?</h3>
@@ -493,7 +498,7 @@
 </div>
 
 <script>
-    // --- JS IGUAL QUE ANTES ---
+    // --- JS IGUAL QUE ANTES (v5.4) ---
     let players = [];
     let historyData = []; 
     let currentRound = 1;
@@ -513,11 +518,11 @@
         const state = {
             players, historyData, currentRound, dealerIndex, currentTrick, nextDealerIndex, dealerMode, screen: getCurrentScreenId()
         };
-        localStorage.setItem('skullKingPro_v5_3', JSON.stringify(state));
+        localStorage.setItem('skullKingPro_v5_4', JSON.stringify(state));
     }
 
     function loadState() {
-        const raw = localStorage.getItem('skullKingPro_v5_3');
+        const raw = localStorage.getItem('skullKingPro_v5_4');
         if (!raw) return false;
         try {
             const state = JSON.parse(raw);
@@ -547,7 +552,7 @@
     }
 
     function clearStorage() {
-        localStorage.removeItem('skullKingPro_v5_3');
+        localStorage.removeItem('skullKingPro_v5_4');
         location.reload();
     }
 
@@ -560,7 +565,7 @@
     }
 
     window.onload = function() {
-        if(localStorage.getItem('skullKingPro_v5_3')) {
+        if(localStorage.getItem('skullKingPro_v5_4')) {
             document.getElementById('resumeArea').style.display = 'block';
             document.getElementById('btnStart').style.display = 'none';
         }
@@ -603,7 +608,7 @@
 
     function newGame() {
         if(players.length < 2) return;
-        localStorage.removeItem('skullKingPro_v5_3');
+        localStorage.removeItem('skullKingPro_v5_4');
         dealerMode = document.getElementById('dealerModeSelect').value;
         dealerIndex = Math.floor(Math.random() * players.length);
         currentRound = 1;
